@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="raq_w_small_label">Sedang Diputar</string>
+    <string name="raq_w_medium_label">Sedang Diputar (Lebar)</string>
+    <string name="raq_w_description">Lagu yang sedang diputar, dengan tombol play/pause dan next.</string>
+    <string name="raq_w_idle_title">Belum ada lagu</string>
+    <string name="raq_w_idle_sub">Buka Raq Music</string>
+    <string name="raq_w_play_pause">Play/Pause</string>
+    <string name="raq_w_next_str">Berikutnya</string>
+    <string name="raq_w_prev_str">Sebelumnya</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island_a11y_service_label">Berst Dynamic Island</string>
+    <string name="island_a11y_service_description">Membuat Dynamic Island menempel tepat di area kamera dan bisa dipencet. Tidak membaca layar, ketikan, atau konten apa pun.</string>
+
+    <string name="island_a11y_title">Island di atas kamera</string>
+    <string name="island_a11y_on">Aktif. Island menempel di kamera.</string>
+    <string name="island_a11y_off">Mati. Island berada di bawah status bar.</string>
+
+    <string name="island_a11y_dialog_title">Aktifkan layanan aksesibilitas</string>
+    <string name="island_a11y_dialog_body">Android tidak mengizinkan app biasa menerima sentuhan di area status bar. Supaya island bisa menempel tepat di kamera dan bisa dipencet, aktifkan layanan aksesibilitas \"Berst Dynamic Island\".\n\nLayanan ini hanya dipakai untuk menampilkan jendela island. Ia tidak bisa membaca layar, ketikan, atau data apa pun.\n\nLangkah: buka pengaturan aksesibilitas, pilih \"Berst Dynamic Island\", lalu nyalakan.\n\nKalau tombolnya abu-abu (\"Pengaturan dibatasi\"), buka Info aplikasi, ketuk menu titik tiga, lalu pilih \"Izinkan pengaturan dibatasi\".\n\nTanpa ini, island tetap jalan, hanya posisinya di bawah status bar.</string>
+    <string name="island_a11y_open">Buka pengaturan aksesibilitas</string>
+    <string name="island_a11y_close">Tutup</string>
+    <string name="island_a11y_unavailable">Pengaturan aksesibilitas tidak tersedia di perangkat ini.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_layout">Tata letak Home</string>
+    <string name="home_layout_desc">Atur urutan, tampilkan atau sembunyikan bagian Home</string>
+    <string name="home_layout_hint">Geser bagian ke atas/bawah dan nyalakan atau matikan</string>
+    <string name="home_layout_reset">Kembalikan ke bawaan</string>
+    <string name="home_layout_up">Naikkan</string>
+    <string name="home_layout_down">Turunkan</string>
+    <string name="home_layout_empty">Semua bagian disembunyikan. Nyalakan lagi di Pengaturan › Tata letak Home.</string>
+    <string name="home_sec_quick">Akses cepat</string>
+    <string name="home_sec_hero">Banner utama</string>
+    <string name="home_sec_top_artists">Artis Teratas</string>
+    <string name="home_sec_top_songs">Lagu Teratas</string>
+    <string name="home_sec_moods">Telusuri Suasana</string>
+    <string name="home_sec_recent">Baru Diputar</string>
+    <string name="home_sec_playlists">Playlist Kamu</string>
+    <string name="home_sec_shelves">Rekomendasi</string>
+</resources>

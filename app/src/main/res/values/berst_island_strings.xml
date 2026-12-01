@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island_a11y_service_label">Berst Dynamic Island</string>
+    <string name="island_a11y_service_description">Lets the Dynamic Island sit right over the camera area and respond to taps. It does not read your screen, keystrokes or any other content.</string>
+
+    <string name="island_a11y_title">Island over the camera</string>
+    <string name="island_a11y_on">Active. The island sits on the camera.</string>
+    <string name="island_a11y_off">Off. The island sits below the status bar.</string>
+
+    <string name="island_a11y_dialog_title">Enable the accessibility service</string>
+    <string name="island_a11y_dialog_body">Android does not let normal apps receive touches in the status bar area. To put the island exactly on the camera and make it tappable, enable the \"Berst Dynamic Island\" accessibility service.\n\nIt is only used to show the island window. It cannot read your screen, typing or any data.\n\nSteps: open accessibility settings, choose \"Berst Dynamic Island\", then turn it on.\n\nIf the switch is greyed out (\"Restricted setting\"), open App info for this app, tap the three-dot menu and choose \"Allow restricted settings\".\n\nWithout it, the island still works, just below the status bar.</string>
+    <string name="island_a11y_open">Open accessibility settings</string>
+    <string name="island_a11y_close">Close</string>
+    <string name="island_a11y_unavailable">Accessibility settings are not available on this device.</string>
+</resources>

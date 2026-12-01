@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Konfigurasi minimal: service ini hanya dipakai untuk jendela TYPE_ACCESSIBILITY_OVERLAY.
+  - tidak minta canRetrieveWindowContent (tidak bisa membaca isi layar)
+  - tidak mendaftar event apa pun (accessibilityEventTypes tidak diisi)
+  - tidak minta flag tambahan (tanpa touch exploration, key events, dsb.)
+  Kalau ada HP yang menolak menjalankan service tanpa event, tambahkan:
+  android:accessibilityEventTypes="typeWindowStateChanged"
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/island_a11y_service_description"
+    android:notificationTimeout="100" />

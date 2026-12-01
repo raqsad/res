@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_layout">Home layout</string>
+    <string name="home_layout_desc">Arrange, show or hide Home sections</string>
+    <string name="home_layout_hint">Move sections up or down and switch them on or off</string>
+    <string name="home_layout_reset">Reset to default</string>
+    <string name="home_layout_up">Move up</string>
+    <string name="home_layout_down">Move down</string>
+    <string name="home_layout_empty">All sections are hidden. Turn some back on in Settings › Home layout.</string>
+    <string name="home_sec_quick">Quick access</string>
+    <string name="home_sec_hero">Featured banner</string>
+    <string name="home_sec_top_artists">Top Artists</string>
+    <string name="home_sec_top_songs">Top Songs</string>
+    <string name="home_sec_moods">Browse by Mood</string>
+    <string name="home_sec_recent">Recently Played</string>
+    <string name="home_sec_playlists">Your Playlists</string>
+    <string name="home_sec_shelves">Recommendations</string>
+</resources>
