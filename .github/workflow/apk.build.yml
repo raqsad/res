@@ -1,0 +1,200 @@
+name: RaqMusic Build APK
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Jenis build (release = cepat & mulus, debug = lambat tapi gampang dicek error)"
+        type: choice
+        options:
+          - release
+          - debug
+        default: release
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # 1) file desain RaqMusic (repo ini)
+      - uses: actions/checkout@v4
+        with:
+          path: overlay
+      # 1b) KEMUDAHAN: kalau di repo ada bagian1-kotlin.zip / bagian2-res.zip, workflow yang membukanya.
+      #     Jadi cukup upload 2 file zip itu (tanpa ekstrak, tanpa folder, tanpa batas 100 file).
+      - name: Buka zip bagian app (kalau ada)
+        run: |
+          FOUND=0
+          for z in overlay/bagian1-kotlin.zip overlay/bagian2-res.zip; do
+            if [ -f "$z" ]; then
+              unzip -oq "$z" -d overlay/ && echo "Dibuka: $z"
+              FOUND=1
+            fi
+          done
+          # Isi zip menang atas sisa folder lama (upload-app) supaya tidak salah pilih.
+          if [ "$FOUND" = "1" ]; then rm -rf overlay/upload-app; fi
+          echo "Jumlah file Kotlin di overlay: $(find overlay/app -name '*.kt' 2>/dev/null | wc -l)"
+      # 2) source Metrolist asli (public), versi yang sama dengan yang dipakai saat membuat desain
+      - uses: actions/checkout@v4
+        with:
+          repository: MetrolistGroup/Metrolist
+          ref: e6fea3b36c68841bad21daa6252e1d69ecd3afbe
+          path: src
+      # 2b) buang file lama / salah tempat dari overlay (upload lewat web GitHub tidak menghapus file lama)
+      - name: Buang file lama dan file salah tempat
+        run: |
+          for K in overlay/upload-app/app/src/main/kotlin/com/metrolist/music overlay/app/src/main/kotlin/com/metrolist/music; do
+            rm -f $K/ui/Models.kt $K/ui/components/Components.kt $K/ui/screens/DetailScreens.kt
+          done
+          for R in overlay/upload-app/app/src/main/res overlay/app/src/main/res; do
+            rm -f $R/drawable/ic_widget_play.xml $R/drawable/ic_widget_pause.xml $R/drawable/ic_widget_next.xml \
+                  $R/drawable/ic_widget_prev.xml $R/drawable/ic_widget_note.xml $R/drawable/widget_tint.xml \
+                  $R/drawable/widget_glass.xml $R/drawable/widget_btn_bg.xml $R/drawable/widget_cover_placeholder.xml \
+                  $R/layout/widget_now_playing_small.xml $R/layout/widget_now_playing_medium.xml \
+                  $R/xml/widget_now_playing_small_info.xml $R/xml/widget_now_playing_medium_info.xml \
+                  $R/values/berst_widget_strings.xml $R/values-id/berst_widget_strings.xml
+          done
+      # 3) timpa dengan file RaqMusic
+      - name: Apply RaqMusic files
+        run: |
+          if [ -d overlay/upload-app/app ]; then
+            cp -r overlay/upload-app/app/. src/app/
+          else
+            cp -r overlay/app/. src/app/
+          fi
+      # Fitur chat sudah dihapus. Buang sisa file chat lama kalau masih nyangkut di repo (upload web tidak menghapus file).
+      - name: Buang sisa file chat
+        run: rm -rf src/app/src/main/kotlin/com/metrolist/music/raq/chat
+      # 3a) cp hanya menambah/menimpa, tidak pernah menghapus. Kalau ada salinan lama SleepTimer di tempat lain
+      #     (upload lewat web GitHub tidak ikut menghapus file lama), sisakan SATU saja supaya tidak "Redeclaration".
+      - name: Rapikan SleepTimer (sisakan satu)
+        run: |
+          R=src/app/src/main/kotlin/com/metrolist/music/raq
+          rm -f $R/ui/screens/SleepTimer.kt
+          FILES=$(grep -rl '^object SleepTimer' $R || true)
+          echo "Deklarasi SleepTimer yang ditemukan:"; echo "${FILES:-<tidak ada>}"
+          if [ -z "$FILES" ]; then
+            echo "GAGAL: SleepTimer.kt tidak ada di repo. Upload file app/src/main/kotlin/com/metrolist/music/raq/SleepTimer.kt"
+            exit 1
+          fi
+          KEEP=$R/SleepTimer.kt
+          [ -f "$KEEP" ] || KEEP=$(echo "$FILES" | head -1)
+          for f in $FILES; do
+            if [ "$f" != "$KEEP" ]; then echo "Hapus salinan ganda: $f"; rm -f "$f"; fi
+          done
+          echo "Dipakai: $KEEP"
+      # 3a2) pastikan file pemutar lock screen + perbaikan island ikut ter-upload
+      - name: Cek file Lock Screen & Island
+        run: |
+          R=src/app/src/main/kotlin/com/metrolist/music/raq
+          test -f $R/lock/LockScreenController.kt || { echo "LockScreenController.kt TIDAK ADA (belum di-upload ke repo)"; exit 1; }
+          grep -q "LockScreenController" $R/island/DynamicIslandAccessibilityService.kt || { echo "DynamicIslandAccessibilityService.kt belum versi baru"; exit 1; }
+          grep -q "addOnPreDrawListener" $R/island/IslandController.kt || { echo "IslandController.kt belum versi baru (perbaikan geser)"; exit 1; }
+          echo "Semua file Lock Screen & Island lengkap."
+      # 3b) pastikan MainActivity memuat UI Berst
+      - name: Pastikan UI Berst aktif
+        run: |
+          python3 - <<'PYEOF'
+          p = "src/app/src/main/kotlin/com/metrolist/music/MainActivity.kt"
+          s = open(p, encoding="utf-8").read()
+          if "RaqAppHost" not in s:
+              a = "if (showChangelog.value) {\n                        ChangelogScreen("
+              assert s.count(a) == 1, "anchor MainActivity tidak ketemu"
+              s = s.replace(a, "if (com.metrolist.music.raq.RaqSwitch.useRaq) {\n                        com.metrolist.music.raq.RaqAppHost()\n                        return@CompositionLocalProvider\n                    }\n                    " + a)
+              open(p, "w", encoding="utf-8").write(s)
+              print("hook dipasang")
+          else:
+              print("hook sudah ada")
+          PYEOF
+          grep -n "RaqAppHost" src/app/src/main/kotlin/com/metrolist/music/MainActivity.kt
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      # Keystore TETAP supaya APK bisa di-update di atas versi lama
+      - name: Siapkan keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RAQ_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Memakai keystore tetap dari secret RAQ_KEYSTORE_B64."
+          else
+            echo "PERINGATAN: secret RAQ_KEYSTORE_B64 belum diisi -> keystore sementara (tanda tangan berubah tiap build)."
+            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep "SHA256:" || true
+      # Versi Berst sendiri (bukan 13.7.0 milik Metrolist). versionCode naik tiap build supaya APK baru selalu
+      # dianggap update dari yang lama.
+      - name: Atur versi Berst
+        run: |
+          F=src/app/build.gradle.kts
+          grep -q 'versionCode = 153' $F || { echo "GAGAL: versionCode awal tidak ketemu di build.gradle.kts"; exit 1; }
+          sed -i "s/versionCode = 153/versionCode = $((1000 + ${{ github.run_number }}))/" $F
+          sed -i 's/versionName = "13.7.0"/versionName = "1.0.${{ github.run_number }}"/' $F
+          grep -n "versionCode =\|versionName =" $F | head -4
+      - name: Build APK (${{ inputs.variant || 'release' }})
+        working-directory: src
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          if [ "${{ inputs.variant || 'release' }}" = "debug" ]; then
+            ./gradlew --console=plain assembleFossDebug -x lint --warning-mode summary 2>&1 | tee ../build.log
+          else
+            ./gradlew --console=plain assembleFossRelease -x lint --warning-mode summary 2>&1 | tee ../build.log
+          fi
+        env:
+          PULL_REQUEST: "false"
+          METROLIST_APPLICATION_ID: com.berst.music
+          METROLIST_APP_NAME: Berst
+
+      # Varian release di build.gradle.kts Metrolist TIDAK punya signingConfig -> hasilnya APK "unsigned" yang tidak bisa
+      # dipasang. Di sini APK ditandatangani dengan keystore tetap yang sama dengan langkah "Siapkan keystore".
+      - name: Tanda tangani APK (release)
+        if: ${{ (inputs.variant || 'release') == 'release' }}
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          OUT=src/app/build/outputs/apk/foss/release
+          UNSIGNED=$(ls $OUT/*-unsigned.apk 2>/dev/null | head -1 || true)
+          if [ -z "$UNSIGNED" ]; then echo "APK sudah bertanda tangan, dilewati."; ls -la $OUT; exit 0; fi
+          $BT/zipalign -p -f 4 "$UNSIGNED" $OUT/aligned.apk
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android --out $OUT/Berst-signed.apk $OUT/aligned.apk
+          rm -f "$UNSIGNED" $OUT/aligned.apk
+          $BT/apksigner verify --print-certs $OUT/Berst-signed.apk | head -3
+          ls -la $OUT
+
+      - name: Ringkasan error (kirim bagian ini kalau build gagal)
+        if: failure()
+        run: |
+          echo "=== BARIS ERROR ==="
+          if [ -f build.log ]; then
+            grep -nE "^e: |error:|What went wrong|Execution failed|Manifest merger|AAPT|R8|Missing class" -A4 build.log | head -120
+          else
+            echo "build.log tidak ada: build berhenti SEBELUM kompilasi. Lihat error di langkah yang berwarna merah di atas."
+          fi
+
+      # APK dikirim ke GitHub Releases (tidak kena jatah penyimpanan artifact Actions yang gampang penuh).
+      - name: Terbitkan APK ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="v1.0.${{ github.run_number }}"
+          APK=$(ls src/app/build/outputs/apk/foss/${{ inputs.variant || 'release' }}/*.apk | head -1)
+          cp "$APK" "Berst-$TAG.apk"
+          gh release create "$TAG" "Berst-$TAG.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Berst $TAG" --notes "Build otomatis #${{ github.run_number }} (${{ inputs.variant || 'release' }})"
+          echo "Selesai. Unduh dari tab Releases: $TAG"
+
+      # Cadangan: artifact disimpan 1 hari saja dan TIDAK menggagalkan build kalau jatah penuh.
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Berst-${{ inputs.variant || 'release' }}-apk
+          path: src/app/build/outputs/apk/foss/${{ inputs.variant || 'release' }}/*.apk
+          retention-days: 1
+          if-no-files-found: error
